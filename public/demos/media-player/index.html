@@ -99,6 +99,7 @@
      blends over when the song changes. */
   @property --bg-a { syntax: "<color>"; inherits: false; initial-value: #26251b; }
   @property --bg-b { syntax: "<color>"; inherits: false; initial-value: #4b3b2f; }
+  @property --fade-l { syntax: "<length>"; inherits: false; initial-value: 0px; }
   .screen__in {
     position: absolute;
     inset: 3.117px;
@@ -161,9 +162,17 @@
     line-height: 1;
     white-space: nowrap;
   }
-  /* Long names stop at the screen's right margin (9.35px, like the left) with an ellipsis */
-  .meta { max-width: calc(100% - 84.16px - 9.35px); }
-  .meta > div { max-width: 100%; overflow: hidden; text-overflow: ellipsis; padding-bottom: 0.1em; margin-bottom: -0.1em; }
+  /* Long names stop at the screen's right margin (9.35px, like the left: in line with the
+     status bar and the progress bar) and fade out there instead of ending in "…". Only a
+     name that doesn't fit fades (.is-clipped, set in the script), so short ones stay whole */
+  .meta { max-width: calc(100% - 84.16px - 9.35px); --fade: 14px; }
+  .meta > div { max-width: 100%; overflow: hidden; text-overflow: clip; padding-bottom: 0.1em; margin-bottom: -0.1em; }
+  .meta > div > span { display: inline-block; }
+  /* --fade-l: a fade on the left too, only while a long name glides (see marquee()) */
+  .meta > div.is-clipped {
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--fade-l), #000 calc(100% - var(--fade)), transparent);
+    mask-image: linear-gradient(to right, transparent, #000 var(--fade-l), #000 calc(100% - var(--fade)), transparent);
+  }
   .meta__title { font-size: 12.468px; font-weight: 480; letter-spacing: -0.374px; } /* Figma 510 (Medium), see above */
   .meta__album { font-size: 8.312px; font-weight: 400; letter-spacing: -0.2494px; }
   .meta__artist { font-size: 7.273px; font-weight: 400; letter-spacing: -0.2182px; color: var(--white-40); }
@@ -185,7 +194,7 @@
     will-change: transform;
     transition: transform 380ms cubic-bezier(0.4, 0, 0.2, 1);
   }
-  .screen__in.is-lyrics .art { transform: translateY(-2.51px) scale(0.3994); cursor: pointer; } /* 62.338 → 24.898, top 16.19 */
+  .screen__in.is-lyrics .art { transform: translateY(-0.07px) scale(0.3994); cursor: pointer; } /* 62.338 → 24.898, top 18.63: 8 under the status bar (it ends at 10.63) */
   /* ---------- Song grid (list icon, bottom left) ----------
      Figma (÷ 380 / 347.013): the 10 covers at 27.31, 5 across from the small cover's
      spot, 37.31 apart across and 38 down. The song playing is the cover itself, moved
@@ -193,7 +202,7 @@
   .grid {
     position: absolute;
     left: 9.35px;
-    top: 16.19px;
+    top: 18.7px;       /* the big cover's top: each square sits 0.07 up (in its transform), 8 under the status bar like the lyrics' small cover, and laid out from the same spot so both land on the same pixel */
     width: 160.966px;  /* 4 × 34.017 + 24.898 */
     height: 59.548px;  /* 34.65 + 24.898 */
     pointer-events: none;
@@ -208,7 +217,7 @@
     padding: 0;
     border-radius: 6.234px;
     overflow: hidden;
-    transform: scale(0.3994);
+    transform: translateY(-0.07px) scale(0.3994);
     transform-origin: 0 0;
     will-change: transform;
     opacity: 0;
@@ -232,9 +241,9 @@
   .lyrics {
     position: absolute;
     left: 45.45px;
-    top: 16.19px; /* level with the top of the small cover (18.7 - 2.51) */
+    top: 18.63px; /* level with the top of the small cover (18.7 - 0.07) */
     width: 125.98px;
-    height: 71.81px; /* ends just above the times */
+    height: 69.37px; /* ends just above the times (88.0) */
     overflow: hidden;
     opacity: 0;
     transform: translateY(4px);
@@ -274,7 +283,7 @@
     transition: transform 420ms cubic-bezier(0.32, 0.72, 0, 1), opacity 300ms ease,
       height 320ms cubic-bezier(0.4, 0, 0.2, 1);
   }
-  .screen__in.is-bar-hidden .lyrics { height: 105.011px; } /* 6.4px (at 400px) above the screen's bottom, same as the gap under the status bar: 126.753 - 16.19 - 5.552 */
+  .screen__in.is-bar-hidden .lyrics { height: 102.571px; } /* 6.4px (at 400px) above the screen's bottom: 126.753 - 18.63 - 5.552 */
   .bottom {
     transition: opacity 280ms ease, transform 320ms cubic-bezier(0.4, 0, 0.2, 1);
     will-change: transform, opacity;
@@ -650,9 +659,9 @@
         <div class="lyrics" id="lyrics" aria-label="Lyrics"><div class="lyrics__list" id="lyrics-list"></div></div>
 
         <div class="meta">
-          <div class="meta__title" id="title">butterflies.</div>
-          <div class="meta__album" id="album">Icon</div>
-          <div class="meta__artist" id="artist">Brent Faiyaz</div>
+          <div class="meta__title" id="title"><span>butterflies.</span></div>
+          <div class="meta__album" id="album"><span>Icon</span></div>
+          <div class="meta__artist" id="artist"><span>Brent Faiyaz</span></div>
         </div>
 
         <div class="status" aria-hidden="true">
@@ -893,9 +902,11 @@
     function load(i, keepPlaying) {
       index = (i + TRACKS.length) % TRACKS.length;
       const tr = TRACKS[index];
-      el.title.textContent = tr.title;
-      el.album.textContent = tr.album;
-      el.artist.textContent = tr.artist;
+      el.title.firstElementChild.textContent = tr.title;
+      el.album.firstElementChild.textContent = tr.album;
+      el.artist.firstElementChild.textContent = tr.artist;
+      markClipped();
+      if (!PREVIEW) marquee();
       if (el.art.getAttribute('src') !== tr.cover) el.art.src = tr.cover;
       el.screen.style.setProperty('--bg-a', tr.bg[0]);
       el.screen.style.setProperty('--bg-b', tr.bg[1]);
@@ -1162,6 +1173,7 @@
       el.lyricsBtn.setAttribute('aria-pressed', String(on));
       el.screen.classList.toggle('is-lyrics', on);
       if (!on) setBarHidden(false);
+      resumeMarquee();
       if (on) buildLyrics();
     }
     el.lyricsBtn.addEventListener('click', () => toggleLyrics(!lyricsOn));
@@ -1201,7 +1213,7 @@
     // The big cover parked on the playing song's square (hidden while the grid is open)
     const parkArt = () => {
       artBox.style.transform = 'translate(' + (index % 5) * GRID_X + 'px, ' +
-        (Math.floor(index / 5) * GRID_Y - 2.51) + 'px) scale(0.3994)';
+        (Math.floor(index / 5) * GRID_Y - 0.07) + 'px) scale(0.3994)';
     };
     function markGrid() {
       instantly([artBox, ...gridItems], () => {
@@ -1228,8 +1240,8 @@
         const px = to.width / (62.338 * 0.3994); // screen px per CSS px
         if (!reduceMotion) {
           cur.animate(
-            [{ transform: 'translate(' + (from.left - to.left) / px + 'px, ' + (from.top - to.top) / px + 'px) scale(' + from.width / (62.338 * px) + ')' },
-             { transform: 'scale(0.3994)' }],
+            [{ transform: 'translate(' + (from.left - to.left) / px + 'px, ' + ((from.top - to.top) / px - 0.07) + 'px) scale(' + from.width / (62.338 * px) + ')' },
+             { transform: 'translateY(-0.07px) scale(0.3994)' }],
             { duration: ZOOM_MS, easing: ZOOM_EASE }
           );
         }
@@ -1237,6 +1249,7 @@
         // The big cover takes over on the square, then zooms back
         instantly([cur, artBox], () => { parkArt(); el.screen.classList.remove('is-list'); });
         artBox.style.transform = '';
+        resumeMarquee();
       }
     }
     el.listBtn.addEventListener('click', () => toggleList(!listOn));
@@ -1287,6 +1300,64 @@
       else if (e.key === 'ArrowRight') $('btn-next').click();
       else if (e.key === 'ArrowLeft') $('btn-prev').click();
     });
+
+    // a name too long for the screen fades out on the right (see .is-clipped)
+    function markClipped() {
+      for (const d of [el.title, el.album, el.artist]) d.classList.toggle('is-clipped', d.scrollWidth > d.clientWidth + 0.5);
+    }
+    markClipped();
+    if (document.fonts) document.fonts.ready.then(markClipped);
+
+    // Picking another song: a name too long for the screen scrolls left once, like Apple
+    // Music: a copy follows it after a gap, and it stops when the copy reaches the start, so
+    // it ends just as it began (a left fade is there while the name itself scrolls out)
+    const MARQUEE_WAIT = 2000, MARQUEE_SPEED = 14, MARQUEE_GAP = 24; // ms, base px per s (steady), base px
+    let marqueeAnims = [], marqueePending = false;
+    // back to the album view (checked once the switch is done: going from the grid straight
+    // to the lyrics, or back, passes through neither)
+    function resumeMarquee() {
+      queueMicrotask(() => { if (marqueePending && !listOn && !lyricsOn) marquee(); });
+    }
+    function marquee() {
+      marqueeAnims.forEach((a) => a.cancel());
+      marqueeAnims = [];
+      document.querySelectorAll('.meta__copy').forEach((c) => c.remove());
+      // picked from the song grid or the lyrics view: the names are hidden there, so it waits
+      // until the album view is back
+      marqueePending = listOn || lyricsOn;
+      if (reduceMotion || marqueePending) return;
+      for (const d of [el.title, el.album, el.artist]) {
+        if (!d.classList.contains('is-clipped')) continue;
+        const fade = parseFloat(getComputedStyle(d).getPropertyValue('--fade')) || 0;
+        const sp = d.firstElementChild;
+        const w = sp.offsetWidth, dist = w + MARQUEE_GAP;
+        const copy = document.createElement('span');
+        copy.className = 'meta__copy';
+        copy.setAttribute('aria-hidden', 'true');
+        copy.style.marginLeft = MARQUEE_GAP + 'px';
+        copy.textContent = sp.textContent;
+        sp.appendChild(copy);
+        const move = (dist / MARQUEE_SPEED) * 1000, total = MARQUEE_WAIT + move;
+        // the left fade is there only while the name itself is leaving: gone once its last
+        // letter is out, so the copy comes in through the gap without it
+        const out = MARQUEE_WAIT + (w / MARQUEE_SPEED) * 1000;
+        const at = (ms) => ms / total, edge = Math.min(400, (out - MARQUEE_WAIT) / 4);
+        const a = sp.animate([
+          { transform: 'translateX(0)', offset: 0 },
+          { transform: 'translateX(0)', offset: at(MARQUEE_WAIT) },
+          { transform: `translateX(${-dist}px)`, offset: 1 },
+        ], { duration: total, easing: 'linear' });
+        a.finished.then(() => copy.remove(), () => copy.remove());
+        marqueeAnims.push(a, d.animate([
+          { '--fade-l': '0px', offset: 0 },
+          { '--fade-l': '0px', offset: at(MARQUEE_WAIT) },
+          { '--fade-l': fade + 'px', offset: at(MARQUEE_WAIT + edge) },
+          { '--fade-l': fade + 'px', offset: at(out - edge) },
+          { '--fade-l': '0px', offset: at(out) },
+          { '--fade-l': '0px', offset: 1 },
+        ], { duration: total, easing: 'linear' }));
+      }
+    }
 
     attach(TRACKS[0]);
     renderTime();

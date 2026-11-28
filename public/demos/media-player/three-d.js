@@ -732,19 +732,41 @@ function drawText(g, ratio, k) {
       if (last && Math.abs(last.top - r.top) < 1) last.text += m[0];
       else lines.push({ top: r.top, left: r.left, text: m[0], rect: r });
     }
+    const paint = (c) => {
+      c.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+      c.letterSpacing = cs.letterSpacing === 'normal' ? '0px' : cs.letterSpacing;
+      c.fillStyle = cs.color;
+      c.textBaseline = 'alphabetic';
+      for (const line of lines) {
+        const b = toBase(line.rect);
+        const met = c.measureText(line.text.trimEnd());
+        c.fillText(line.text.trimEnd(), b.l, b.t + met.fontBoundingBoxAscent);
+      }
+    };
+    // a name too long for the screen fades out on the right, as on the page (.is-clipped)
+    const fade = el.closest('.is-clipped') && clip ? parseFloat(cs.getPropertyValue('--fade')) || 0 : 0;
     g.save();
-    g.setTransform(ratio, 0, 0, ratio, 0, 0);
-    if (clip) { g.beginPath(); g.rect(clip.l, clip.t, clip.r - clip.l, clip.b - clip.t); g.clip(); }
-    g.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-    g.letterSpacing = cs.letterSpacing === 'normal' ? '0px' : cs.letterSpacing;
-    g.fillStyle = cs.color;
-    g.globalAlpha = alpha;
-    g.filter = blur ? `blur(${blur * ratio}px)` : 'none';
-    g.textBaseline = 'alphabetic';
-    for (const line of lines) {
-      const b = toBase(line.rect);
-      const met = g.measureText(line.text.trimEnd());
-      g.fillText(line.text.trimEnd(), b.l, b.t + met.fontBoundingBoxAscent);
+    if (fade) {
+      const cw = clip.r - clip.l, ch = clip.b - clip.t;
+      const tc = makeCanvas(Math.ceil(cw * ratio) + 2, Math.ceil(ch * ratio) + 2), t = tc.getContext('2d');
+      t.setTransform(ratio, 0, 0, ratio, -clip.l * ratio, -clip.t * ratio);
+      t.beginPath(); t.rect(clip.l, clip.t, cw, ch); t.clip();
+      paint(t);
+      t.setTransform(1, 0, 0, 1, 0, 0);
+      t.globalCompositeOperation = 'destination-in';
+      const gr = t.createLinearGradient((cw - fade) * ratio, 0, cw * ratio, 0);
+      gr.addColorStop(0, '#000'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+      t.fillStyle = gr; t.fillRect(0, 0, tc.width, tc.height);
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      g.globalAlpha = alpha;
+      g.filter = blur ? `blur(${blur * ratio}px)` : 'none';
+      g.drawImage(tc, clip.l * ratio, clip.t * ratio);
+    } else {
+      g.setTransform(ratio, 0, 0, ratio, 0, 0);
+      if (clip) { g.beginPath(); g.rect(clip.l, clip.t, clip.r - clip.l, clip.b - clip.t); g.clip(); }
+      g.globalAlpha = alpha;
+      g.filter = blur ? `blur(${blur * ratio}px)` : 'none';
+      paint(g);
     }
     g.restore();
   }
