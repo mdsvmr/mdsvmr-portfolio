@@ -158,10 +158,11 @@
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 3.117px;
     line-height: 1;
     white-space: nowrap;
   }
+  .meta__album { margin-top: 3.2px; }  /* under the title */
+  .meta__artist { margin-top: 3.4px; } /* under the album */
   /* Long names stop at the screen's right margin (9.35px, like the left: in line with the
      status bar and the progress bar) and fade out there instead of ending in "…". Only a
      name that doesn't fit fades (.is-clipped, set in the script), so short ones stay whole */
