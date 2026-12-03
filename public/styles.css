@@ -619,8 +619,8 @@ p {
   }
 
   .logo {
-    width: 104.16px;
-    height: 24px;
+    width: 92px;
+    height: 21.198px; /* 92 wide at the logo's own proportions (1736 × 400) */
   }
 
   .menu-toggle {
@@ -957,9 +957,9 @@ html.is-intro:not(.is-intro-ready) body::after {
 
 @media (max-width: 1000px) {
   html.is-intro:not(.is-intro-ready) body::after {
-    width: 104.16px;
-    height: 24px;
-    margin: -12px 0 0 -52.08px;
+    width: 92px;
+    height: 21.198px;
+    margin: -10.599px 0 0 -46px;
   }
 }
 
