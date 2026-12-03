@@ -76,7 +76,7 @@ p {
 
 .logo {
   display: block;
-  width: 94px;
+  width: 86.8px; /* FHRZSG® at the same letter size as the old MDSVMR® (94 × 20) */
   height: 20px;
 }
 
@@ -619,7 +619,7 @@ p {
   }
 
   .logo {
-    width: 113px;
+    width: 104.16px;
     height: 24px;
   }
 
@@ -948,18 +948,18 @@ html.is-intro:not(.is-intro-ready) body::after {
   position: fixed;
   left: 50%;
   top: 50%;
-  width: 94px;
+  width: 86.8px;
   height: 20px;
-  margin: -10px 0 0 -47px;
-  background: url("/assets/logo.png") center / contain no-repeat;
+  margin: -10px 0 0 -43.4px;
+  background: url("/assets/logo-fhrzsg.png") center / contain no-repeat;
   z-index: 200;
 }
 
 @media (max-width: 1000px) {
   html.is-intro:not(.is-intro-ready) body::after {
-    width: 113px;
+    width: 104.16px;
     height: 24px;
-    margin: -12px 0 0 -56.5px;
+    margin: -12px 0 0 -52.08px;
   }
 }
 
