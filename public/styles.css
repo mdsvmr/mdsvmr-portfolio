@@ -76,8 +76,8 @@ p {
 
 .logo {
   display: block;
-  width: 86.8px; /* FHRZSG® at the same letter size as the old MDSVMR® (94 × 20) */
-  height: 20px;
+  width: 76px;
+  height: 17.512px; /* 76 wide at the logo's own proportions (1736 × 400) */
 }
 
 .logo img {
