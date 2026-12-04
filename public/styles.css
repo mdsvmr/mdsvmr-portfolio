@@ -613,8 +613,8 @@ p {
   }
 
   .logo {
-    width: 56.5px;
-    height: 22.7px;
+    width: 59.73px; /* 24px tall, at the mark's 224 × 90 */
+    height: 24px;
   }
 
   .menu-toggle {
