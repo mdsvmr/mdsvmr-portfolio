@@ -67,8 +67,11 @@
       cb();
     };
     Promise.all(anims.map(function (a) { return a.finished; })).then(end, end);
-    // Fallback in case the animation timeline is paused (e.g. background tab).
-    setTimeout(end, total + 300);
+    // Fallback in case the animation timeline is paused (e.g. background tab). It counts from
+    // when the animations actually start: on a slow first load the first frame can come late,
+    // and a timer counted from here cut the reveal short (blocks popped in at the end).
+    var arm = function () { setTimeout(end, total + 300); };
+    Promise.all(anims.map(function (a) { return a.ready; })).then(arm, arm);
   }
 
   function clear(els) {
