@@ -922,45 +922,15 @@ html.is-zoomed::-webkit-scrollbar {
   cursor: e-resize;
 }
 
-/* Intro: centered logo placeholder until intro.js takes over */
-html.is-intro:not(.is-intro-ready) .main,
-html.is-intro:not(.is-intro-ready) .menu,
-html.is-intro:not(.is-intro-ready) .lang-switch--desktop,
-html.is-intro:not(.is-intro-ready) .menu-toggle,
-html.is-intro:not(.is-intro-ready) .left__divider,
-html.is-enter:not(.is-enter-ready) .main {
+/* Page enter: hidden until intro.js takes over (the sidebar and language switch only on
+   the first visit and on a refresh) */
+html.is-enter:not(.is-enter-ready) .main,
+html.is-enter-full:not(.is-enter-ready) .left__content .logo,
+html.is-enter-full:not(.is-enter-ready) .menu,
+html.is-enter-full:not(.is-enter-ready) .lang-switch--desktop,
+html.is-enter-full:not(.is-enter-ready) .menu-toggle,
+html.is-enter-full:not(.is-enter-ready) .left__divider {
   opacity: 0;
-}
-
-html.is-intro .logo {
-  visibility: hidden;
-}
-
-html.is-intro.is-intro-ready .logo {
-  visibility: visible;
-  position: relative;
-  z-index: 2;
-  will-change: transform;
-}
-
-html.is-intro:not(.is-intro-ready) body::after {
-  content: "";
-  position: fixed;
-  left: 50%;
-  top: 50%;
-  width: 86.8px;
-  height: 20px;
-  margin: -10px 0 0 -43.4px;
-  background: url("/assets/logo-fhrzsg.png") center / contain no-repeat;
-  z-index: 200;
-}
-
-@media (max-width: 1000px) {
-  html.is-intro:not(.is-intro-ready) body::after {
-    width: 92px;
-    height: 21.198px;
-    margin: -10.599px 0 0 -46px;
-  }
 }
 
 /* Language: hide text until the saved language is applied, then a simple fade on switch */
@@ -972,9 +942,8 @@ html.lang-pending [data-i18n] {
   transition: opacity 200ms ease, color 0.15s ease;
 }
 
-/* While the intro / page-enter animation runs it hides and reveals these itself;
+/* While the page-enter animation runs it hides and reveals these itself;
    a transition here would make them fade out visibly instead of hiding instantly. */
-html.is-intro [data-i18n],
 html.is-enter [data-i18n] {
   transition: none;
 }

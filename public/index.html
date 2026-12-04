@@ -33,26 +33,17 @@
         document.documentElement.classList.add("lang-pending");
       }
     } catch (e) {}
-    // Intro plays on the first visit and on every refresh; a refresh always lands on Index.
+    // Every page load: no loading screen, the main blocks blur + fade in one by one.
+    // On the first visit and on a refresh the sidebar (logo, menu) and the language
+    // switch follow; when moving between pages they stay put.
     try {
-      var nav = performance.getEntriesByType("navigation")[0];
-      var isReload = !!nav && nav.type === "reload";
-      var forced = sessionStorage.getItem("intro-force") === "1";
-      sessionStorage.removeItem("intro-force");
-      if (isReload && location.pathname !== "/") {
-        sessionStorage.setItem("intro-force", "1");
-        window.__introRedirect = true;
-        document.documentElement.classList.add("is-intro");
-        location.replace("/");
-      } else if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-        if (isReload || forced || !sessionStorage.getItem("intro-seen")) {
-          document.documentElement.classList.add("is-intro");
-          setTimeout(function () { document.documentElement.classList.remove("is-intro", "is-intro-ready"); }, 6000);
-        } else {
-          // Navigating between pages: main blocks rise + fade in one by one.
-          document.documentElement.classList.add("is-enter");
-          setTimeout(function () { document.documentElement.classList.remove("is-enter", "is-enter-ready"); }, 3000);
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        var nav = performance.getEntriesByType("navigation")[0];
+        if ((nav && nav.type === "reload") || !sessionStorage.getItem("site-seen")) {
+          document.documentElement.classList.add("is-enter-full");
         }
+        document.documentElement.classList.add("is-enter");
+        setTimeout(function () { document.documentElement.classList.remove("is-enter", "is-enter-ready", "is-enter-full"); }, 3000);
       }
     } catch (e) {}
   </script>
