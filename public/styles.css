@@ -30,10 +30,10 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* -0.5% tracking, relative to each element's own font size */
+/* -0.8% tracking, relative to each element's own font size */
 body,
 body * {
-  letter-spacing: -0.005em;
+  letter-spacing: -0.008em;
 }
 
 /* Text selection block (mouse devices only; touchscreens keep the OS selection) */
