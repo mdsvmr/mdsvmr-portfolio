@@ -1,6 +1,7 @@
 // Page reveal: on every page load the main blocks blur + fade in one by one
 // (no loading screen). On the first visit and on a refresh (is-enter-full) the sidebar
-// and the language switch then follow, one by one.
+// and the language switch blur in too: after the main blocks on desktop, before them
+// (header first) on mobile.
 (function () {
   var root = document.documentElement;
   var main = document.querySelector(".main");
@@ -99,19 +100,23 @@
     var entering = items.concat(side);
     entering.forEach(function (el) { el.style.opacity = "0"; });
     root.classList.add("is-enter-ready");
+    // Desktop: the main blocks first, then the sidebar and language switch.
+    // Mobile: the header (logo, toggle, divider) first, then the main blocks below it.
+    var headerFirst = side.length && window.matchMedia("(max-width: 1000px)").matches;
+    var mainSpan = Math.max(items.length - 1, 0) * MAIN_STEP;
+    var sideSpan = Math.max(side.length - 1, 0) * SIDE_STEP;
+    var mainStart = headerFirst ? ENTER_DELAY + sideSpan + SIDE_GAP : ENTER_DELAY;
+    var sideStart = headerFirst ? ENTER_DELAY : ENTER_DELAY + mainSpan + SIDE_GAP;
     var anims = [];
     items.forEach(function (el, i) {
-      anims.push(rise(el, ENTER_DELAY + i * MAIN_STEP));
+      anims.push(rise(el, mainStart + i * MAIN_STEP));
       el.style.opacity = "";
     });
-    var sideStart = ENTER_DELAY + Math.max(items.length - 1, 0) * MAIN_STEP + SIDE_GAP;
     side.forEach(function (el, i) {
       anims.push(rise(el, sideStart + i * SIDE_STEP));
       el.style.opacity = "";
     });
-    var total = side.length
-      ? sideStart + (side.length - 1) * SIDE_STEP + ITEM_MS
-      : ENTER_DELAY + Math.max(items.length - 1, 0) * MAIN_STEP + ITEM_MS;
+    var total = Math.max(mainStart + mainSpan, side.length ? sideStart + sideSpan : 0) + ITEM_MS;
     settle(anims, total, function () {
       root.classList.remove("is-enter", "is-enter-ready", "is-enter-full");
       clear(entering);
