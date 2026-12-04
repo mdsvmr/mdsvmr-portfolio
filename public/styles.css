@@ -935,6 +935,11 @@ html.is-logo-intro body {
   overscroll-behavior: none;
 }
 
+/* ...and no clicks or taps on the page behind it */
+html.is-logo-intro body {
+  pointer-events: none;
+}
+
 /* The 3D logo intro (logo-intro.js): the logo box centred over the page, gone once it has
    landed in the header */
 .logo-intro {
