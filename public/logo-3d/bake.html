@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Bake the FRS logo sprite</title>
+<meta name="robots" content="noindex" />
+<style>
+  html, body { margin: 0; background: #ddd; font: 12px/1.4 -apple-system, system-ui, sans-serif; }
+  #out { display: block; max-width: 100%; background: #fff; }
+  #status { padding: 8px; }
+</style>
+</head>
+<body>
+<div id="status">baking…</div>
+<canvas id="out"></canvas>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js" } }
+</script>
+<script type="module">
+// Dev tool: renders the 3D logo once, offline-quality, into a sprite sheet that the site intro
+// (/logo-intro.js) plays back with a 2D canvas. Same idea as a pre-rendered coin: no real-time
+// 3D in the visitor's browser, so the surface never breaks up.
+//
+// 47 frames, one per angle in ANGLES (−90° … +88°; dense near edge-on, sparse face-on, as the
+// intro blends neighbouring frames). Each frame: rendered 4× larger, then halved twice.
+// The look depends on the angle: satin steel around −14° (where it catches the big softbox),
+// black elsewhere, the sides catching light again close to edge-on.
+
+import * as THREE from 'three';
+import { W, H, createLogo } from './logo3d.js?v=2';
+import { ANGLES, SPRITE } from '../logo-sprite.js';
+
+const status = document.getElementById('status');
+const FW = SPRITE.frameW, FH = SPRITE.frameH, SS = 4;
+const DEG = Math.PI / 180;
+
+const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: false, premultipliedAlpha: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1);
+renderer.setSize(FW * SS, FH * SS, false);
+renderer.setClearColor(0x000000, 0);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.2;
+
+// a near-orthographic camera (narrow lens, far away): the intro scales frame widths by cos(angle)
+const FOV = 4;
+const visH = H * SPRITE.boxH;                          // the frame shows 120% of the logo height
+const camera = new THREE.PerspectiveCamera(FOV, FW / FH, 10, 1e5);
+camera.position.set(0, 0, visH / 2 / Math.tan((FOV / 2) * DEG));
+camera.lookAt(0, 0, 0);
+const scene = new THREE.Scene();
+const logo = createLogo(THREE, renderer, { res: 16 });
+scene.add(logo.mesh);
+logo.setPx(FOV, FH * SS, 1);
+
+// steel ↔ black by angle, after the reference sprite
+const smooth = (a, b, x) => { const t = Math.min(Math.max((x - a) / (b - a), 0), 1); return t * t * (3 - 2 * t); };
+const darkAt = (a) => smooth(10, 20, Math.abs(a + 14)) * (1 - 0.6 * smooth(58, 82, Math.abs(a)));
+
+const rows = Math.ceil(ANGLES.length / SPRITE.cols);
+const out = document.getElementById('out');
+out.width = FW * SPRITE.cols; out.height = FH * rows;
+const octx = out.getContext('2d');
+const half = (src, w, h) => {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(src, 0, 0, w, h); return c;
+};
+
+ANGLES.forEach((a, i) => {
+  logo.mesh.rotation.set(0, a * DEG, 0);
+  logo.mesh.updateMatrixWorld();
+  logo.update();
+  logo.mat.uniforms.uDark.value = darkAt(a);
+  renderer.render(scene, camera);
+  const c2 = half(renderer.domElement, FW * 2, FH * 2);
+  const c1 = half(c2, FW, FH);
+  octx.drawImage(c1, (i % SPRITE.cols) * FW, Math.floor(i / SPRITE.cols) * FH);
+});
+
+out.toBlob(async (blob) => {
+  window.__sprite = blob;
+  status.textContent = `done: ${ANGLES.length} frames, ${out.width}×${out.height}, ${(blob.size / 1024).toFixed(0)} KB`;
+  // optional: ?send=http://localhost:PORT posts the file to a local receiver
+  const send = new URLSearchParams(location.search).get('send');
+  if (send) {
+    const r = await fetch(send, { method: 'POST', body: blob });
+    status.textContent += ' · sent: ' + r.status;
+  }
+}, 'image/webp', 0.9);
+</script>
+</body>
+</html>

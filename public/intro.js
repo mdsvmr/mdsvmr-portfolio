@@ -83,11 +83,9 @@
     });
   }
 
-  if (root.classList.contains("is-enter")) {
-    if (!main) {
-      root.classList.remove("is-enter", "is-enter-ready", "is-enter-full");
-      return;
-    }
+  // order: "side-first" puts the sidebar (or mobile header) before the main blocks.
+  // skipLogo: the 3D logo intro has already landed the logo in its place.
+  function reveal(sideFirst, skipLogo) {
     var items = mainItems();
     var side = [];
     if (root.classList.contains("is-enter-full")) {
@@ -99,17 +97,20 @@
       side = mobile
         ? q(".left__content .logo, .menu-toggle, .left__divider")
         : q(".left__content .logo, .menu > .link, .lang-switch--desktop");
+      if (skipLogo) side = side.filter(function (el) { return !el.classList.contains("logo"); });
     }
     var entering = items.concat(side);
     entering.forEach(function (el) { el.style.opacity = "0"; });
     root.classList.add("is-enter-ready");
+    root.classList.remove("is-logo-intro");
     // Desktop: the main blocks first, then the sidebar and language switch.
-    // Mobile: the header (logo, toggle, divider) first, then the main blocks below it.
-    var headerFirst = side.length && window.matchMedia("(max-width: 1000px)").matches;
+    // Mobile, and after the logo intro: the header / sidebar first, then the main blocks.
+    var headerFirst = side.length && (sideFirst || window.matchMedia("(max-width: 1000px)").matches);
+    var delay = skipLogo ? 0 : ENTER_DELAY;
     var mainSpan = Math.max(items.length - 1, 0) * MAIN_STEP;
     var sideSpan = Math.max(side.length - 1, 0) * SIDE_STEP;
-    var mainStart = headerFirst ? ENTER_DELAY + sideSpan + SIDE_GAP : ENTER_DELAY;
-    var sideStart = headerFirst ? ENTER_DELAY : ENTER_DELAY + mainSpan + SIDE_GAP;
+    var mainStart = headerFirst ? delay + sideSpan + SIDE_GAP : delay;
+    var sideStart = headerFirst ? delay : delay + mainSpan + SIDE_GAP;
     var anims = [];
     items.forEach(function (el, i) {
       anims.push(rise(el, mainStart + i * MAIN_STEP));
@@ -121,9 +122,34 @@
     });
     var total = Math.max(mainStart + mainSpan, side.length ? sideStart + sideSpan : 0) + ITEM_MS;
     settle(anims, total, function () {
-      root.classList.remove("is-enter", "is-enter-ready", "is-enter-full");
+      root.classList.remove("is-enter", "is-enter-ready", "is-enter-full", "is-logo-intro");
       clear(entering);
+      var logo = document.querySelector(".left__content .logo");
+      if (logo) logo.style.opacity = "";
     });
-    return;
+  }
+
+  if (root.classList.contains("is-enter")) {
+    if (!main) {
+      root.classList.remove("is-enter", "is-enter-ready", "is-enter-full", "is-logo-intro");
+      return;
+    }
+    if (root.classList.contains("is-logo-intro")) {
+      // logo-intro.js plays first and says when the logo has landed (ok) or that it could
+      // not run (no WebGL, three.js failed to load): then this is the normal reveal.
+      var started = false;
+      var go = function (ok) {
+        if (started) return;
+        started = true;
+        reveal(true, ok);
+      };
+      if (window.__logoIntro) go(window.__logoIntro.ok);
+      else {
+        window.addEventListener("logo-intro:done", function (e) { go(e.detail && e.detail.ok); });
+        setTimeout(function () { go(false); }, 5000);
+      }
+      return;
+    }
+    reveal(false, false);
   }
 })();

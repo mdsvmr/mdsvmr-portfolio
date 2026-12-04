@@ -76,15 +76,16 @@ p {
 
 .logo {
   display: block;
-  width: 76px;
-  height: 17.512px; /* 76 wide at the logo's own proportions (1736 × 400) */
+  width: 56.5px;
+  height: 22.7px; /* the FRS mark is 224 × 90 */
+  color: var(--text-primary);
 }
 
-.logo img {
+.logo__mark {
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: contain;
+  overflow: visible; /* the ring's stroke touches the edges: don't let pixel rounding clip it */
 }
 
 .menu {
@@ -619,8 +620,8 @@ p {
   }
 
   .logo {
-    width: 86px;
-    height: 19.816px; /* 86 wide at the logo's own proportions (1736 × 400) */
+    width: 56.5px;
+    height: 22.7px;
   }
 
   .menu-toggle {
@@ -929,8 +930,43 @@ html.is-enter-full:not(.is-enter-ready) .left__content .logo,
 html.is-enter-full:not(.is-enter-ready) .menu,
 html.is-enter-full:not(.is-enter-ready) .lang-switch--desktop,
 html.is-enter-full:not(.is-enter-ready) .menu-toggle,
-html.is-enter-full:not(.is-enter-ready) .left__divider {
+html.is-enter-full:not(.is-enter-ready) .left__divider,
+html.is-logo-intro .left__content .logo {
   opacity: 0;
+}
+
+/* The 3D logo intro (logo-intro.js): the logo box centred over the page, gone once it has
+   landed in the header */
+.logo-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.logo-intro__lift {
+  will-change: transform;
+}
+
+.logo-intro__coin {
+  position: relative;
+}
+
+.logo-intro__canvas {
+  position: absolute;
+  display: block;
+}
+
+.logo-intro__mark {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  overflow: visible;
+  color: var(--text-primary);
 }
 
 /* Language: hide text until the saved language is applied, then a simple fade on switch */

@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>FRS 3D logo (prototype)</title>
+<meta name="robots" content="noindex" />
+<style>
+  html, body { margin: 0; height: 100%; background: #fff; overflow: hidden; }
+  canvas { display: block; cursor: grab; touch-action: none; }
+  canvas:active { cursor: grabbing; }
+  .hint { position: fixed; left: 16px; bottom: 16px; font: 12px/1.4 -apple-system, system-ui, sans-serif; color: #9aa3ae; }
+</style>
+</head>
+<body>
+<div class="hint">Drag to turn · double-click to reset</div>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"
+} }
+</script>
+<script type="module">
+// Prototype: the FRS logo (Figma "LOGO2", 224 × 90) as a solid chrome object, in three.js.
+//
+// Shape: the 2D logo becomes a signed distance field (how far every point is from the logo's
+// edge); the 3D body is that outline extruded and rounded with a true round profile, ray
+// marched per pixel inside a box mesh. No triangles, so the round edges are smooth everywhere.
+// Face-on, the outline is exactly the Figma logo: same size, stroke weights and ratio.
+//
+// Look: chrome only shows what it reflects, so the light comes from a real 3D photo studio
+// (softboxes, strip lights, dark floor, dark walls) rendered once into a cube map. As the logo
+// turns, the softboxes slide over its round edges, which is what makes it read as solid metal.
+//
+// Tweak from the URL: ?depth=5.5&round=0.9 (Figma px), ?rough=0.35&tint=0.6&light=1&edge=0.25, ?phase=dark
+
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { W, H, createLogo } from './logo3d.js';
+
+const q = new URLSearchParams(location.search);
+const num = (k) => (q.has(k) ? +q.get(k) : undefined);
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = +(q.get('exposure') ?? 1.2);   // overall brightness
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xffffff);
+
+const FOV = 30;
+const camera = new THREE.PerspectiveCamera(FOV, innerWidth / innerHeight, 1, 5000);
+function frameLogo() {
+  // logo ≈ 45% of the viewport width (less if the window is tall and narrow)
+  const frac = Math.min(0.45, (0.6 * innerHeight * W) / (H * innerWidth));
+  const visibleW = W / frac;
+  const dist = visibleW / camera.aspect / 2 / Math.tan(THREE.MathUtils.degToRad(FOV / 2));
+  camera.position.setLength(dist);
+}
+camera.position.set(0, 0, 1);
+frameLogo();
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.enablePan = false;
+controls.minDistance = camera.position.length() * 0.25;
+controls.maxDistance = camera.position.length() * 2;
+renderer.domElement.addEventListener('dblclick', () => { camera.position.set(0, 0, 1); frameLogo(); controls.update(); });
+
+const L = createLogo(THREE, renderer, {
+  round: num('round'), depth: num('depth'), rough: num('rough'), coat: num('coat'),
+  edge: num('edge'), light: num('light'), tint: num('tint'),
+  dark: q.get('phase') === 'dark' ? 1 : num('dark'),
+});
+const logo = L.mesh, mat = L.mat;
+scene.add(logo);
+
+function resize() {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+  L.setPx(FOV, innerHeight, renderer.getPixelRatio());
+}
+addEventListener('resize', () => { resize(); frameLogo(); });
+resize();
+
+// ---------- 5. Loop: a slow sway on top of whatever the user turned ----------
+let frozen = null;
+const t0 = performance.now();
+renderer.setAnimationLoop(() => {
+  const t = (performance.now() - t0) / 1000;
+  if (frozen) logo.rotation.set(frozen[1], frozen[0], 0);
+  else logo.rotation.set(Math.sin(t * 0.43) * 0.15, Math.sin(t * 0.6) * 0.45, 0);
+  logo.updateMatrixWorld();
+  L.update();
+  controls.update();
+  renderer.render(scene, camera);
+});
+
+// for testing: __logo3d.freeze(yaw, pitch) / __logo3d.freeze(null); __logo3d.zoom(k)
+window.__logo3d = {
+  THREE, scene, camera, logo, mat, renderer, controls,
+  freeze: (y, x) => { frozen = y == null ? null : [y, x]; },
+  zoom: (k) => { camera.position.multiplyScalar(1 / k); controls.update(); },
+};
+</script>
+</body>
+</html>
