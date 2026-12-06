@@ -642,13 +642,12 @@ p {
   .menu {
     min-height: 0;
     overflow: hidden;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    grid-template-rows: repeat(3, auto); /* Index, Projects, Works | Frames, About */
-    grid-auto-flow: column;
-    justify-items: start;
-    column-gap: 12px;
-    row-gap: 6px;
+    /* One row, each link as wide as its word, 20px apart (Figma: Header 1387:683) */
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 20px;
+    white-space: nowrap;
     padding-top: 0;
     transition: padding-top 520ms cubic-bezier(0.32, 0.72, 0, 1);
   }
