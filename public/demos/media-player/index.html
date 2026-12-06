@@ -552,15 +552,8 @@
     transition: filter 450ms cubic-bezier(0.25, 0.46, 0.45, 0.94), opacity 400ms cubic-bezier(0.55, 0, 0.75, 0.2);
   }
 
-  /* 3D switch: plain text like the site's language switch (EN / 日): grey with a dotted
-     underline when off, dark with a solid underline when on */
-  @font-face {
-    font-family: "Messina Sans";
-    src: url("/fonts/MessinaSans-Regular.ttf") format("truetype");
-    font-weight: 400;
-    font-style: normal;
-    font-display: swap;
-  }
+  /* 3D switch: plain text like the site's menu links, in the site's system font: grey with
+     a dotted underline when off, dark with a solid underline when on */
   .view-toggle {
     position: fixed;
     top: 24px;
@@ -574,7 +567,7 @@
     border: 0;
     background-color: transparent;
     color: #86909c;
-    font: 400 14px/1.5 "Messina Sans", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    font: 400 14px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
     /* the underline runs under the icon and the word */

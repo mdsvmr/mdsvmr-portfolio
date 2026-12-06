@@ -109,7 +109,7 @@ p {
   color: var(--text-primary);
 }
 
-/* Current page / chosen language: solid underline */
+/* Current page: solid underline */
 .link.is-active {
   background-image: linear-gradient(currentColor, currentColor);
   background-size: 100% 1px;
@@ -450,36 +450,6 @@ p {
   min-width: 0;
 }
 
-/* Language switch: EN / 日 */
-.lang-switch {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  font-size: 13px;
-  line-height: 1.5;
-  white-space: nowrap;
-}
-
-.lang-switch__option {
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background-color: transparent;
-  font: inherit;
-  color: var(--text-inactive);
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.lang-switch__option.is-active {
-  color: var(--text-primary);
-}
-
-/* Desktop shows the switch top-right; the in-menu copy is for mobile */
-.lang-switch--menu {
-  display: none;
-}
-
 /* Desktop: sidebar is fixed so it stays put while the page rubber-bands */
 @media (min-width: 1001px) {
   .left__content {
@@ -489,14 +459,16 @@ p {
     z-index: 1;
   }
 
-  .lang-switch--desktop {
+  /* The logo sits top-right, across from the menu (Figma: Index desktop) */
+  .left__content .logo {
     position: fixed;
     top: 80px;
     right: 80px;
     z-index: 1;
+    view-transition-name: logo;
   }
 
-  /* Sidebar and language switch (Figma: Index desktop) */
+  /* Sidebar (Figma: Index desktop) */
   .left__content {
     padding-top: 80px;
   }
@@ -672,7 +644,7 @@ p {
     overflow: hidden;
     display: grid;
     grid-template-columns: 1fr 1fr auto;
-    grid-template-rows: repeat(3, auto);
+    grid-template-rows: repeat(2, auto); /* Index, Projects | Works, Frames | About */
     grid-auto-flow: column;
     justify-items: start;
     column-gap: 12px;
@@ -685,9 +657,8 @@ p {
     padding-top: 16px;
   }
 
-  .menu .lang-switch--menu {
-    display: flex;
-    gap: 10px;
+  /* About takes the third column, top-right (where the language switch was) */
+  .menu > .link[href="/about/"] {
     grid-column: 3;
     grid-row: 1;
     justify-self: end;
@@ -806,14 +777,10 @@ p {
   view-transition-name: sidebar;
 }
 
-.lang-switch--desktop {
-  view-transition-name: lang;
-}
-
 ::view-transition-group(root),
-::view-transition-group(lang),
-::view-transition-old(lang),
-::view-transition-new(lang),
+::view-transition-group(logo),
+::view-transition-old(logo),
+::view-transition-new(logo),
 ::view-transition-group(sidebar),
 ::view-transition-old(sidebar),
 ::view-transition-new(sidebar) {
@@ -916,12 +883,11 @@ html.is-zoomed::-webkit-scrollbar {
   cursor: e-resize;
 }
 
-/* Page enter: hidden until intro.js takes over (the sidebar and language switch only on
-   the first visit and on a refresh) */
+/* Page enter: hidden until intro.js takes over (the sidebar only on the first visit and on
+   a refresh) */
 html.is-enter:not(.is-enter-ready) .main,
 html.is-enter-full:not(.is-enter-ready) .left__content .logo,
 html.is-enter-full:not(.is-enter-ready) .menu,
-html.is-enter-full:not(.is-enter-ready) .lang-switch--desktop,
 html.is-enter-full:not(.is-enter-ready) .menu-toggle,
 html.is-enter-full:not(.is-enter-ready) .left__divider,
 html.is-logo-intro .left__content .logo {
@@ -974,11 +940,6 @@ html.is-logo-intro body {
   color: var(--text-primary);
 }
 
-/* Language: hide text until the saved language is applied, then a simple fade on switch */
-html.lang-pending [data-i18n] {
-  visibility: hidden;
-}
-
 [data-i18n] {
   transition: opacity 200ms ease, color 0.15s ease;
 }
@@ -987,11 +948,6 @@ html.lang-pending [data-i18n] {
    a transition here would make them fade out visibly instead of hiding instantly. */
 html.is-enter [data-i18n] {
   transition: none;
-}
-
-html.is-lang-fading [data-i18n] {
-  opacity: 0 !important;
-  transition: opacity 200ms ease !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

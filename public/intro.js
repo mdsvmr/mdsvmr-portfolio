@@ -1,7 +1,6 @@
 // Page reveal: on every page load the main blocks blur + fade in one by one
 // (no loading screen). On the first visit and on a refresh (is-enter-full) the sidebar
-// and the language switch blur in too: after the main blocks on desktop, before them
-// (header first) on mobile.
+// blurs in too: after the main blocks on desktop, before them (header first) on mobile.
 (function () {
   var root = document.documentElement;
   var main = document.querySelector(".main");
@@ -90,20 +89,20 @@
     var side = [];
     if (root.classList.contains("is-enter-full")) {
       try { sessionStorage.setItem("site-seen", "1"); } catch (e) {}
-      // Desktop: logo, menu links, language switch. Mobile: the menu is collapsed, so
+      // Desktop: logo and menu links. Mobile: the menu is collapsed, so
       // the header's logo, toggle and divider.
       var mobile = window.matchMedia("(max-width: 1000px)").matches;
       var q = function (sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); };
       side = mobile
         ? q(".left__content .logo, .menu-toggle, .left__divider")
-        : q(".left__content .logo, .menu > .link, .lang-switch--desktop");
+        : q(".left__content .logo, .menu > .link");
       if (skipLogo) side = side.filter(function (el) { return !el.classList.contains("logo"); });
     }
     var entering = items.concat(side);
     entering.forEach(function (el) { el.style.opacity = "0"; });
     root.classList.add("is-enter-ready");
     root.classList.remove("is-logo-intro");
-    // Desktop: the main blocks first, then the sidebar and language switch.
+    // Desktop: the main blocks first, then the sidebar.
     // Mobile, and after the logo intro: the header / sidebar first, then the main blocks.
     var headerFirst = side.length && (sideFirst || window.matchMedia("(max-width: 1000px)").matches);
     var delay = skipLogo ? 0 : ENTER_DELAY;
