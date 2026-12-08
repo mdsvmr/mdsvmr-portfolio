@@ -104,6 +104,16 @@ p {
   transition: color 0.15s ease;
 }
 
+/* Where supported: dots stay exactly 1px on, 1px off (no stretching, so none drift off the
+   pixel grid and smear into a half dot), and the row stops on the last whole dot that fits */
+@supports (width: round(down, 10px, 2px)) {
+  .link {
+    background-image: repeating-linear-gradient(to right, currentColor 0 1px, transparent 1px 2px);
+    background-size: round(down, 100% + 1px, 2px) 1px;
+    background-repeat: no-repeat;
+  }
+}
+
 .link:hover,
 .link.is-active {
   color: var(--text-primary);
