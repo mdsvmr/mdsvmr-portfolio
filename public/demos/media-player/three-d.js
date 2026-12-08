@@ -843,6 +843,38 @@ function frame(now) {
 }
 const run = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } };
 
+// ---------- Dragging it round ----------
+// Drag left/right to turn it by hand (a drag across the body's width is half a turn); let go
+// and it carries on with the flick's speed, then eases back into its own steady turn.
+let dragX = 0, dragT = 0, dragV = 0; // dragV: rad/s, smoothed
+const PER_PX = () => Math.PI / (W * scale());
+// (listened for on the page: the stage sits above the canvas)
+addEventListener('pointerdown', (e) => {
+  if (!on || mode !== 'spin' || (e.pointerType === 'mouse' && e.button !== 0)) return;
+  if (e.target.closest && e.target.closest('button, a, input')) return; // the 3D switch keeps its click
+  mode = 'drag'; dragX = e.clientX; dragT = performance.now(); dragV = 0;
+  root.classList.add('is-3d-dragging');
+});
+addEventListener('pointermove', (e) => {
+  if (mode !== 'drag') return;
+  const now = performance.now(), dt = Math.max(1, now - dragT) / 1000;
+  const d = (e.clientX - dragX) * PER_PX();
+  angle += d;
+  dragV += (d / dt - dragV) * Math.min(1, dt * 20);
+  dragX = e.clientX; dragT = now;
+  render();
+});
+const release = () => {
+  if (mode !== 'drag') return;
+  root.classList.remove('is-3d-dragging');
+  const still = performance.now() - dragT > 80; // held still before letting go: no flick
+  const v = still ? 0 : Math.max(-FULL * 2, Math.min(FULL * 2, dragV));
+  speed = -v; // the turn runs as angle -= speed
+  mode = 'spin'; run();
+};
+addEventListener('pointerup', release);
+addEventListener('pointercancel', release);
+
 async function enter() {
   if (busy) return;
   busy = true;
@@ -871,6 +903,7 @@ function leave() {
   if (busy) return;
   busy = true;
   btn.setAttribute('aria-pressed', 'false'); // the switch shows off at once
+  root.classList.remove('is-3d-dragging');
   // carry on the way it turns to the next face-on, then the live page takes over again
   homeFrom = angle;
   homeTo = Math.floor(angle / FULL) * FULL;
