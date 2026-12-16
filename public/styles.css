@@ -385,11 +385,11 @@ p {
   background: #f9fafa;
 }
 
-/* Works: two-column grid */
+/* Works: one column, 24px between images (20px on mobile) */
 .works {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
 }
 
 .work__image {
