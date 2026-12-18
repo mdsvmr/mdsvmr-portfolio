@@ -863,11 +863,11 @@ p {
   }
 }
 
-/* Zoom (click media to view larger) */
+/* Zoom (click media to view larger): the browser's own magnifier with a plus */
 .showcase,
 .work__image,
 .moments__image {
-  cursor: pointer;
+  cursor: zoom-in;
 }
 
 .showcase:focus-visible,
